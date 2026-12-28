@@ -6,3 +6,9 @@ packages/
 
 # Windows/WSL copy artifacts
 *:Zone.Identifier
+vendor/
+.venv/
+build/
+base/
+*.ipa
+.safehouse

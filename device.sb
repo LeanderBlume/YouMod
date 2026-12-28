@@ -1,0 +1,33 @@
+;; device.sb — custom safehouse append-profile for on-device iOS testing.
+;; Grants what the built-in xcode/keychain profiles lack:
+;;   - usbmuxd socket + service  (libimobiledevice: ideviceinstaller/syslog/screenshot)
+;;   - CoreDevice host services  (devicectl install/launch/console)
+;; Referenced from .safehouse as:  append-profile=device.sb
+;; (Safehouse appends this AFTER generated rules; no deny rules conflict with it.)
+
+;; --- libimobiledevice / usbmuxd -------------------------------------------
+(allow mach-lookup
+    (global-name "com.apple.usbmuxd")
+    (global-name "com.apple.usbmuxd.lock")
+
+    ;; --- devicectl / CoreDevice ----------------------------------------------
+    (global-name "com.apple.CoreDevice.CoreDeviceService")
+    (global-name "com.apple.coredevice.devicectl")
+    (global-name-regex #"^com\.apple\.coredevice\.")
+    (global-name-regex #"^com\.apple\.remoted\.")
+    (global-name-regex #"^com\.apple\.Mercury\.")
+)
+
+;; usbmuxd listens on a well-known unix socket.
+(allow file-read* file-write* file-ioctl
+    (literal "/var/run/usbmuxd")
+    (literal "/private/var/run/usbmuxd")
+)
+(allow network-outbound
+    (literal "/var/run/usbmuxd")
+    (literal "/private/var/run/usbmuxd")
+)
+
+;; Some CoreDevice flows read device support dirs here (already granted by
+;; xcode.sb, repeated for safety) and need launchd user-domain lookups.
+(allow file-read* (subpath "/Library/Developer/PrivateFrameworks"))
