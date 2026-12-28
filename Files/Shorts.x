@@ -31,7 +31,7 @@ UIViewController *YouModAppViewController() {
 - (BOOL)mobileShortsTabInlinedExpandWatchOnDismiss { return IS_ENABLED(ShowShortsSeekbar) ? YES : %orig; }
 %end
 
-static BOOL isShortsOnlyOn = YES;
+static BOOL isShortsOnlyOn = NO;
 static BOOL isFullscreenEnabled = NO;
 
 static void YouModRemoveShortsOverlayButton(_ASDisplayView *dpView) {
@@ -382,3 +382,7 @@ void YouModFilterShortsDisplayView(_ASDisplayView *view, NSString *iden) {
 %hook YTAppViewControllerImpl
 - (void)showPivotBar { if (!isShortsOnlyOn) %orig; }
 %end
+%ctor {
+    if (IS_ENABLED(ShortsOnly)) isShortsOnlyOn = YES;
+    %init;
+}
